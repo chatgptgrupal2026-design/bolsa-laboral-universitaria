@@ -1,0 +1,53 @@
+/* Modo oscuro global: se carga después del tema índigo. */
+.theme-toggle{flex:none;width:44px;height:44px;display:inline-grid;place-items:center;border:1px solid #DDD8F8;border-radius:12px;background:#F3F0FF;color:#503CAE;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.theme-toggle:hover{background:#E9E2FF}
+.theme-toggle svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle .icon-sun{display:none}
+.theme-toggle:focus-visible{outline:3px solid #A78BFA;outline-offset:3px}
+html[data-theme="dark"]{color-scheme:dark;--navy:#BAB0FF;--navy-dark:#19142F;--blue:#AA9CFF;--teal:#B49BFF;--light:#19172B;--ink:#EEEAFE;--muted:#ABA7C5;--border:#35314F;--white:#231F38;--indigo-deep:#D2C8FF;--indigo-dark:#211A40;--indigo-main:#A38CFF;--indigo:#B5A6FF;--purple:#C0ACFF;--purple-soft:#A78BFA;--lavender:#302A4C;--surface:#171625;--surface-raised:#252239;--text:#EEEAFE;--text-muted:#ADA8C6;--border-soft:#3D3656;--ring:rgba(171,143,255,.30);--shadow-soft:0 10px 30px rgba(0,0,0,.22);--shadow-card:0 18px 52px rgba(0,0,0,.22)}
+html[data-theme="dark"] body{background:#171625;color:var(--text)}
+html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] h4{color:#F3F0FF}
+html[data-theme="dark"] .topbar{background:rgba(28,25,45,.98);border-bottom-color:#3D3657;box-shadow:0 4px 24px #0004}
+html[data-theme="dark"] .brand-copy strong{color:#F3F0FF}
+html[data-theme="dark"] .brand-copy small,html[data-theme="dark"] .nav-link{color:#B9B3D0}
+html[data-theme="dark"] .nav-link:hover,html[data-theme="dark"] .nav-link.active{background:#393153;color:#E1D6FF}
+html[data-theme="dark"] .nav-login{background:#302944;color:#DED3FF;border-color:#665482!important}
+html[data-theme="dark"] .theme-toggle,html[data-theme="dark"] .mobile-nav-toggle{background:#342B4C;border-color:#655484;color:#E7DCFF}
+html[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+html[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+html[data-theme="dark"] .hero,html[data-theme="dark"] .section-banner{background:radial-gradient(circle at 80% 10%,#5B429055,transparent 34%),linear-gradient(115deg,#141124,#292044 60%,#382659)}
+html[data-theme="dark"] .hero h1,html[data-theme="dark"] .section-banner h1,html[data-theme="dark"] .dashboard-welcome h2{color:#fff}
+html[data-theme="dark"] .hero-content p,html[data-theme="dark"] .section-banner p{color:#D8D0F0}
+html[data-theme="dark"] .eyebrow,html[data-theme="dark"] .eyebrow.dark,html[data-theme="dark"] .dashboard-kicker,html[data-theme="dark"] .dashboard-card-kicker{color:#BDACFF}
+html[data-theme="dark"] .feature,html[data-theme="dark"] .offer,html[data-theme="dark"] .filter-bar,html[data-theme="dark"] .register-card,html[data-theme="dark"] .auth-panel,html[data-theme="dark"] .auth-intro,html[data-theme="dark"] .info-card,html[data-theme="dark"] .secondary-panel,html[data-theme="dark"] .dashboard-main,html[data-theme="dark"] .dashboard-metric,html[data-theme="dark"] .dashboard-quick-card,html[data-theme="dark"] .dashboard-detail-card,html[data-theme="dark"] .student-workspace,html[data-theme="dark"] .student-content,html[data-theme="dark"] .compact-item,html[data-theme="dark"] .application-item,html[data-theme="dark"] .report-metric,html[data-theme="dark"] .report-table-wrap,html[data-theme="dark"] .applicant-profile-details,html[data-theme="dark"] .applicant-profile-grid>div,html[data-theme="dark"] .applicant-profile-list article,html[data-theme="dark"] .review-audit,html[data-theme="dark"] .offer-flyer-section,html[data-theme="dark"] .ux-dialog,html[data-theme="dark"] .ux-toast{background:#252239;border-color:#403957;color:#EEEAFE;box-shadow:var(--shadow-soft)}
+html[data-theme="dark"] .auth-page,html[data-theme="dark"] .dashboard-page-wrap,html[data-theme="dark"] .content-section{background:#171625}
+html[data-theme="dark"] .dashboard-sidebar{background:#211C39;border-color:#403659}
+html[data-theme="dark"] .dashboard-identity,html[data-theme="dark"] .dashboard-welcome{background:#392B5A;border-color:#51446F}
+html[data-theme="dark"] .dashboard-side-brand strong{color:#fff}
+html[data-theme="dark"] .dashboard-side-brand small{color:#CAC0E6}
+html[data-theme="dark"] .dashboard-metric strong,html[data-theme="dark"] .dashboard-section-heading h2,html[data-theme="dark"] .dashboard-quick-card strong,html[data-theme="dark"] .compact-item strong,html[data-theme="dark"] .application-item strong,html[data-theme="dark"] .applicant-profile-heading h3,html[data-theme="dark"] .report-metric strong,html[data-theme="dark"] .modal-body h2,html[data-theme="dark"] .modal-body h3{color:#E5DCFF}
+html[data-theme="dark"] p,html[data-theme="dark"] .muted,html[data-theme="dark"] .feature p,html[data-theme="dark"] .offer p,html[data-theme="dark"] .secondary-panel p,html[data-theme="dark"] .info-card p,html[data-theme="dark"] .info-card small,html[data-theme="dark"] .dashboard-metric span,html[data-theme="dark"] .dashboard-metric small,html[data-theme="dark"] .dashboard-quick-card small,html[data-theme="dark"] .dashboard-section-heading p,html[data-theme="dark"] .applicant-profile-grid p{color:#BDB7D3}
+html[data-theme="dark"] label,html[data-theme="dark"] legend,html[data-theme="dark"] .career-choice legend{color:#E0D9F5}
+html[data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=file]),html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] .field input,html[data-theme="dark"] .field select,html[data-theme="dark"] .field textarea,html[data-theme="dark"] .input-wrap select,html[data-theme="dark"] .ux-reason-input{background:#1B192C;color:#F1EDFF;border-color:#514867}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#9990B1}
+html[data-theme="dark"] input:disabled,html[data-theme="dark"] input[readonly],html[data-theme="dark"] .field input[readonly]{background:#29263B;color:#BEB7D2}
+html[data-theme="dark"] option{background:#242039;color:#F1EDFF}
+html[data-theme="dark"] .student-tabs,html[data-theme="dark"] .item-form,html[data-theme="dark"] .career-choice,html[data-theme="dark"] .career-option,html[data-theme="dark"] .demo-box,html[data-theme="dark"] .status-message,html[data-theme="dark"] .ux-work-current,html[data-theme="dark"] .pill,html[data-theme="dark"] .close-dialog{background:#302B45;border-color:#504563;color:#E4DDF9}
+html[data-theme="dark"] .student-tab,html[data-theme="dark"] .text-button,html[data-theme="dark"] .inline-link{color:#C7B4FF}
+html[data-theme="dark"] .student-tab.chosen,html[data-theme="dark"] .btn-primary{background:#7059C8;color:#fff}
+html[data-theme="dark"] .btn-secondary,html[data-theme="dark"] .btn-muted,html[data-theme="dark"] .feature-icon,html[data-theme="dark"] .quick-icon{background:#3B3258;color:#DACDFF;border-color:#594B79}
+html[data-theme="dark"] .career-option:hover,html[data-theme="dark"] .career-option:has(input:checked){background:#42375F;border-color:#8B75CD}
+html[data-theme="dark"] .report-table th,html[data-theme="dark"] .report-table td{border-color:#49415F;color:#E4DDF5}
+html[data-theme="dark"] .report-table thead th,html[data-theme="dark"] .report-table tfoot th,html[data-theme="dark"] .report-table tfoot td{background:#332D4A;color:#E6DEFF}
+html[data-theme="dark"] .offer-flyer-image{background:#211E32;border-color:#554A6D}
+html[data-theme="dark"] .ux-toast-error,html[data-theme="dark"] .alert{background:#452B3E;color:#FFD5DF;border-color:#805267}
+html[data-theme="dark"] .alert.success{background:#302C50;color:#DACDFF;border-color:#65538D}
+html[data-theme="dark"] .footer,html[data-theme="dark"] footer{background:#1B192C;border-color:#3D3655;color:#BBB4CE}
+html[data-theme="dark"] .footer-content strong{color:#E6DEFF}
+@media(max-width:800px){
+ .theme-toggle{order:1}
+ .mobile-nav-toggle{order:2}
+ .topbar .nav{order:3}
+ html[data-theme="dark"] .topbar .nav{background:#242039;border-color:#4C4164;box-shadow:0 18px 38px #0007}
+}
+@media(max-width:380px){.theme-toggle{width:40px;height:40px}.topbar-inner{gap:8px}}
