@@ -130,20 +130,24 @@ async function loadOffers(){
   status.textContent=err.message+' Intentá nuevamente.';
  }
 }
+// Valida la vigencia también en el navegador, incluso si el catálogo quedó en memoria.
+function isActiveCatalogOffer(o,today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Asuncion',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())){
+ return o.estado==='Publicada'&&(o.vigencia_indefinida===true||Boolean(o.fecha_vencimiento&&o.fecha_vencimiento>=today));
+}
 // Aplica los filtros visibles por carrera y tipo a las ofertas recibidas.
 function renderOffers(){
  const type=$('#filter-type').value,career=$('#filter-career').value;
- const results=state.offers.filter(o=>(!type||o.tipo===type)&&(!career||(o.carreras||[]).some(c=>String(c.id_carrera)===career)));
+ const activeOffers=state.offers.filter(o=>isActiveCatalogOffer(o));
+ const results=activeOffers.filter(o=>(!type||o.tipo===type)&&(!career||(o.carreras||[]).some(c=>String(c.id_carrera)===career)));
  const status=$('#offers-status'),list=$('#offers-list');
  if(!results.length){
   status.classList.remove('hidden');
-  status.textContent=state.offers.length?'No se encontraron ofertas con los filtros seleccionados.':'Todavía no hay ofertas publicadas. Volvé a consultar más adelante.';
+  status.textContent=activeOffers.length?'No se encontraron ofertas con los filtros seleccionados.':'Todavía no hay ofertas publicadas. Volvé a consultar más adelante.';
   list.innerHTML='';return;
  }
  status.classList.add('hidden');
  list.innerHTML=results.map(o=>{
- const expired=o.estado==='Vencida'||(o.fecha_vencimiento&&!o.vigencia_indefinida&&new Date(o.fecha_vencimiento+'T23:59:59')<new Date());
- return `<article class="offer"><div class="offer-meta"><span class="pill">${clean(o.tipo)}</span>${expired?'<span class="pill expired">Vencida</span>':''}</div><h3>${clean(o.titulo)}</h3><p>${clean(o.descripcion).slice(0,240)}</p><p><strong>Carrera(s):</strong> ${(o.carreras||[]).map(c=>clean(c.nombre)).join(', ')||'Todas'}</p><p><strong>Vigencia:</strong> ${o.vigencia_indefinida?'Indefinida':clean(o.fecha_vencimiento||'Sin definir')}</p><button class="btn btn-secondary" type="button" data-open-offer="${o.id_oferta}">Ver detalle</button></article>`;
+ return `<article class="offer"><div class="offer-meta"><span class="pill">${clean(o.tipo)}</span></div><h3>${clean(o.titulo)}</h3><p>${clean(o.descripcion).slice(0,240)}</p><p><strong>Carrera(s):</strong> ${(o.carreras||[]).map(c=>clean(c.nombre)).join(', ')||'Todas'}</p><p><strong>Vigencia:</strong> ${o.vigencia_indefinida?'Indefinida':clean(o.fecha_vencimiento||'Sin definir')}</p><button class="btn btn-secondary" type="button" data-open-offer="${o.id_oferta}">Ver detalle</button></article>`;
  }).join('');
 }
 // Recupera el perfil y activa el panel correspondiente al rol autenticado.

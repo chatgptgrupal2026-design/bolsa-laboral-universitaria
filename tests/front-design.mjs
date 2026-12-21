@@ -140,3 +140,40 @@ const empty=testContext.testReport.reportHtml();
 assert.match(empty,/No se encontraron ofertas con estos filtros/);
 assert.match(empty,/<strong>0<\/strong>/);
 console.log('OK: reporte administrativo con acceso restringido, filtros y totalizadores coherentes.');
+
+
+// Regresión: el catálogo excluye ofertas vencidas y conserva el último día de vigencia.
+const expiryContext=vm.createContext({});
+const expiryStart=app.indexOf('function isActiveCatalogOffer(');
+const expiryEnd=app.indexOf('// Aplica los filtros visibles',expiryStart);
+assert.ok(expiryStart>=0&&expiryEnd>expiryStart);
+vm.runInContext(app.slice(expiryStart,expiryEnd),expiryContext);
+for(const [estado,indefinida,fecha,esperado] of [
+ ['Publicada',false,'2026-12-20',false],
+ ['Publicada',false,'2026-12-21',true],
+ ['Publicada',false,'2026-12-22',true],
+ ['Publicada',true,null,true],
+ ['Publicada',false,null,false],
+ ['Vencida',false,'2026-12-20',false],
+ ['Vencida',true,null,false],
+ ['Pendiente de aprobación',false,'2026-12-22',false],
+ ['Rechazada',true,null,false],
+ ['Dada de baja',true,null,false]
+]) assert.equal(expiryContext.isActiveCatalogOffer({estado,vigencia_indefinida:indefinida,fecha_vencimiento:fecha},'2026-12-21'),esperado);
+const filterStart=api.indexOf('function activeOfferFilters(');
+const filterEnd=api.indexOf('// Comprueba que existan',filterStart);
+assert.ok(filterStart>=0&&filterEnd>filterStart);
+vm.runInContext(api.slice(filterStart,filterEnd),expiryContext);
+const activeFilter=expiryContext.activeOfferFilters('2026-12-21');
+assert.equal(activeFilter.estado,'eq.Publicada');
+assert.equal(activeFilter.or,'(vigencia_indefinida.eq.true,and(vigencia_indefinida.eq.false,fecha_vencimiento.gte.2026-12-21))');
+for(const action of ['offers','offer-detail','offer-attachment']){
+ const start=api.indexOf('if(action==="'+action+'"){');
+ const end=api.indexOf('\n }',start);
+ assert.ok(start>=0&&end>start);
+ assert.ok(api.slice(start,end).includes('...activeOfferFilters()'),action+' debe filtrar vigencia en la consulta');
+}
+assert.ok(app.includes('state.offers.filter(o=>isActiveCatalogOffer(o))'));
+assert.equal((student.match(/if\(!isActiveCatalogOffer\(o\)\)/g)||[]).length,2);
+assert.ok(api.includes('estado:\'in.(Rechazada,"Dada de baja",Vencida)\''),'Conservar historial administrativo');
+console.log('OK: vigencia del catálogo, detalles, adjuntos y conservación del historial.');
