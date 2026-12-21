@@ -163,6 +163,10 @@ function validEmail(value){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);}
 function pyDate(){
  return new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Asuncion",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 }
+// Una oferta del catálogo debe estar publicada y seguir vigente en Paraguay.
+function activeOfferFilters(today=pyDate()){
+ return {estado:"eq.Publicada",or:"(vigencia_indefinida.eq.true,and(vigencia_indefinida.eq.false,fecha_vencimiento.gte."+today+"))"};
+}
 // Comprueba que existan las carreras elegidas en la base de datos.
 async function checkCareers(ids){
  if(!ids.length)throw new Error("Debés seleccionar al menos una carrera.");
@@ -239,7 +243,7 @@ if(action==="careers"){
  // CU06: lista oportunidades disponibles para cuentas autorizadas.
 if(action==="offers"){
   if(!(await canViewOffers(req)))return fail("Iniciá sesión con una cuenta habilitada para consultar las ofertas laborales.",401);
-  const items=await db("oferta_laboral",{select:"id_oferta,titulo,tipo,descripcion,requisitos,estado,origen,fecha_publicacion,fecha_vencimiento,vigencia_indefinida",estado:"in.(Publicada,Vencida)",order:"fecha_publicacion.desc",limit:50});
+  const items=await db("oferta_laboral",{select:"id_oferta,titulo,tipo,descripcion,requisitos,estado,origen,fecha_publicacion,fecha_vencimiento,vigencia_indefinida",...activeOfferFilters(),order:"fecha_publicacion.desc",limit:50});
   if(items.length){
    const links=await db("oferta_carrera",{select:"id_oferta,id_carrera,carrera(nombre)",id_oferta:"in.("+items.map(o=>o.id_oferta).join(",")+")"});
    for(const item of items)item.carreras=links.filter(x=>x.id_oferta===item.id_oferta).map(x=>({id_carrera:x.id_carrera,nombre:x.carrera?.nombre||""}));
@@ -305,7 +309,7 @@ if(action==="me"){
 if(action==="offer-detail"){
   if(!(await canViewOffers(req)))return fail("Iniciá sesión con una cuenta habilitada para consultar las ofertas laborales.",401);
   const id=numberId(input.offer_id);if(!id)return fail("Oferta inválida.");
-  const offers=await db("oferta_laboral",{select:"*",id_oferta:"eq."+id,estado:"in.(Publicada,Vencida)",limit:1});
+  const offers=await db("oferta_laboral",{select:"*",id_oferta:"eq."+id,...activeOfferFilters(),limit:1});
   const offer=offers[0];if(!offer)return fail("Oferta no disponible.",404);
   const [careers,media,reviews,employers,senders,attachments]=await Promise.all([
    db("oferta_carrera",{select:"id_carrera,carrera(nombre)",id_oferta:"eq."+id}),
@@ -329,12 +333,12 @@ if(action==="offer-detail"){
 
  // ADJUNTOS: entrega enlaces privados solo con permiso.
 if(action==="offer-attachment"){
-  // Un adjunto solo puede consultarse por usuario válido, y si la oferta está publicada o vencida.
+  // Un adjunto solo puede consultarse por usuario válido, y si la oferta está publicada y vigente.
   if(!(await canViewOffers(req)))return fail("Iniciá sesión para ver el adjunto de la oferta.",401);
   const id=numberId(input.attachment_id),offerId=numberId(input.offer_id);
   if(!id||!offerId)return fail("Adjunto inválido.");
   const [offer,attachment]=await Promise.all([
-   db("oferta_laboral",{select:"id_oferta",id_oferta:"eq."+offerId,id_remitente:"not.is.null",estado:"in.(Publicada,Vencida)",limit:1}),
+   db("oferta_laboral",{select:"id_oferta",id_oferta:"eq."+offerId,id_remitente:"not.is.null",...activeOfferFilters(),limit:1}),
    db("adjunto_oferta",{select:"id_oferta,ruta_archivo",id_adjunto:"eq."+id,limit:1})
   ]);
   if(!offer.length||!attachment.length||attachment[0].id_oferta!==offerId)return fail("Adjunto no disponible.",404);
@@ -844,7 +848,7 @@ if(action==="student-apply"){
   const id=numberId(input.offer_id);if(!id)return fail("Oferta inválida.");
   const arr=await db("oferta_laboral",{select:"id_oferta,id_empresa,estado,fecha_vencimiento,vigencia_indefinida",id_oferta:"eq."+id,limit:1});
   const offer=arr[0];
-  if(!offer||offer.estado!=="Publicada"||!offer.id_empresa||(!offer.vigencia_indefinida&&offer.fecha_vencimiento&&offer.fecha_vencimiento<pyDate()))return fail("La oferta no admite postulaciones.",409);
+  if(!offer||offer.estado!=="Publicada"||!offer.id_empresa||(!offer.vigencia_indefinida&&(!offer.fecha_vencimiento||offer.fecha_vencimiento<pyDate())))return fail("La oferta no admite postulaciones.",409);
   const cv=await db("curriculum_vitae",{select:"id_cv",id_estudiante:"eq."+auth.student.id_estudiante,limit:1});
   if(!cv.length)return fail("Primero tenés que cargar tu currículum.",409);
   const previous=await db("postulacion",{select:"id_postulacion",id_estudiante:"eq."+auth.student.id_estudiante,id_oferta:"eq."+id,limit:1});
@@ -860,7 +864,7 @@ if(action==="student-withdraw"){
   const arr=await db("postulacion",{select:"id_postulacion,id_oferta,estado",id_postulacion:"eq."+id,id_estudiante:"eq."+auth.student.id_estudiante,limit:1});
   if(!arr.length||arr[0].estado!=="Activa")return fail("Esta postulación ya no se puede retirar.",409);
   const offer=(await db("oferta_laboral",{select:"estado,fecha_vencimiento,vigencia_indefinida",id_oferta:"eq."+arr[0].id_oferta,limit:1}))[0];
-  if(!offer||offer.estado!=="Publicada"||(!offer.vigencia_indefinida&&offer.fecha_vencimiento&&offer.fecha_vencimiento<pyDate()))
+  if(!offer||offer.estado!=="Publicada"||(!offer.vigencia_indefinida&&(!offer.fecha_vencimiento||offer.fecha_vencimiento<pyDate())))
    return fail("Solo podés retirar postulaciones mientras la oferta esté vigente.",409);
   const changed=await db("postulacion",{id_postulacion:"eq."+id,id_estudiante:"eq."+auth.student.id_estudiante,estado:"eq.Activa"},{estado:"Retirada",fecha_retiro:new Date().toISOString()},"PATCH");
   if(!changed.length)return fail("Esta postulación ya fue modificada.",409);
