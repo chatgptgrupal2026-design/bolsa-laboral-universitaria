@@ -179,6 +179,7 @@ async function showOffer(id){
  try{
   const r=await request('offer-detail',{offer_id:Number(id)},true);
   const o=r.offer;
+  if(!isActiveCatalogOffer(o))throw new Error('Oferta no disponible.');
   // Evitar ofrecer una segunda postulación antes de contactar al backend.
   let alreadyApplied=false;
   if(o.verificada){
@@ -200,14 +201,14 @@ async function showOffer(id){
    }));
    flyerHtml='<section class="offer-flyer-section"><h3>Flyer y archivos adjuntos</h3>'+entries.join('')+'</section>';
   }
-  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Asuncion',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  const expired=o.estado!=='Publicada'||(!o.vigencia_indefinida&&o.fecha_vencimiento&&o.fecha_vencimiento<today);
+  // Revalida tras las consultas de adjuntos y postulaciones, antes de mostrar enlaces.
+  if(!isActiveCatalogOffer(o))throw new Error('Oferta no disponible.');
   modal.innerHTML='<div class="modal-body"><button class="close-dialog" data-close-offer aria-label="Cerrar">×</button><span class="eyebrow dark">'+H(o.tipo)+'</span><h2>'+H(o.titulo)+'</h2>'+
   rowHTML('Empresa',o.empresa)+rowHTML('Carreras',o.carreras.map(x=>x.nombre).join(', '))+
   rowHTML('Estado',o.estado)+(o.vigencia_indefinida?rowHTML('Vigencia','Indefinida'):rowHTML('Fecha de vencimiento',o.fecha_vencimiento))+
   '<h3>Descripción</h3><p class="preserve-lines">'+H(o.descripcion)+'</p><h3>Requisitos</h3><p class="preserve-lines">'+H(o.requisitos||'No especificados')+'</p>'+
   flyerHtml+
-  (o.verificada?(expired?'<p class="alert">Esta oferta no admite postulaciones.</p>':alreadyApplied?'<div class="info-card">Ya te postulaste a esta oferta. Podés ver el estado en Mis postulaciones.</div>':'<button class="btn btn-primary" data-apply="'+o.id_oferta+'">Postularme</button>'):
+  (o.verificada?(alreadyApplied?'<div class="info-card">Ya te postulaste a esta oferta. Podés ver el estado en Mis postulaciones.</div>':'<button class="btn btn-primary" data-apply="'+o.id_oferta+'">Postularme</button>'):
   '<div class="info-card"><strong>Empresa no verificada</strong><p>Aprobada por: '+H(o.aprobada_por||'Instancia revisora')+'</p>'+o.medios.map(m=>{
     const val=String(m.valor||'');
     if(m.tipo==='Enlace' && /^https:\/\//i.test(val))return '<p><a href="'+H(val)+'" target="_blank" rel="noopener noreferrer">Abrir enlace externo de postulación</a></p>';
